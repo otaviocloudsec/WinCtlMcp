@@ -1,0 +1,5 @@
+# Fim de linha estável entre Windows e CI. Os .ps1 mantêm o BOM UTF-8 (exigido pelo Windows PowerShell 5.1) e nunca usam working-tree-encoding.
+* text=auto eol=lf
+*.ps1 text eol=lf
+*.png binary
+*.zip binary
