@@ -1,4 +1,4 @@
-# Worker de entrada (mouse, teclado) e área de transferência (processo PowerShell dedicado, STA).
+﻿# Worker de entrada (mouse, teclado) e área de transferência (processo PowerShell dedicado, STA).
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'common.ps1')

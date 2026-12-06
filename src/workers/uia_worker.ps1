@@ -1,4 +1,4 @@
-# Worker de acessibilidade (UI Automation). Processo PowerShell dedicado, em MTA
+﻿# Worker de acessibilidade (UI Automation). Processo PowerShell dedicado, em MTA
 # (a UI Automation recomenda MTA para clientes, evitando impasses com provedores).
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

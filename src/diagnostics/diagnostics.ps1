@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # diagnostics.ps1: diagnóstico SOMENTE LEITURA da segurança do sistema.
 # Nada aqui altera registro, políticas ou configurações: apenas lê o estado do
 # Smart App Control e os eventos do Code Integrity.

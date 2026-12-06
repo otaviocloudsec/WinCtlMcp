@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # applications.ps1: processos com janelas, informações de execução e abertura de aplicativos.
 # A validação de segurança do que pode ser aberto fica em applications/index.js.
 # =============================================================================

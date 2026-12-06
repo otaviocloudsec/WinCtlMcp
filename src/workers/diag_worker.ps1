@@ -1,4 +1,4 @@
-# Worker de diagnóstico (somente leitura). Processo próprio para que a leitura do log de eventos,
+﻿# Worker de diagnóstico (somente leitura). Processo próprio para que a leitura do log de eventos,
 # que pode ser lenta, nunca bloqueie janelas, tela, mouse ou teclado.
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

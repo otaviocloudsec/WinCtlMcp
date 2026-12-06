@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # screen.ps1: captura de tela e informações de monitores.
 # Usa apenas System.Drawing e System.Windows.Forms (assinados pela Microsoft).
 # Independente da UI Automation: este worker nunca carrega UIAutomationClient.
