@@ -2,8 +2,9 @@
   "manifest_version": "0.3",
   "name": "winctlmcp",
   "display_name": "WinCtlMcp",
-  "version": "1.1.0",
-  "description": "Servidor MCP local para controlar a sessão gráfica do Windows com Node.js e PowerShell.",
+  "version": "1.2.0",
+  "description": "Servidor MCP para controlar a sessão gráfica do Windows com Node.js e PowerShell opcional.",
+  "long_description": "Controle de tela, janelas, UI Automation, mouse, teclado, área de transferência, aplicativos, arquivos e sistema sem módulos nativos. O PowerShell arbitrário permanece desligado por padrão.",
   "author": {
     "name": "WinCtl MCP contributors"
   },
@@ -14,10 +15,83 @@
     "mcp_config": {
       "command": "node",
       "args": [
-        "${__dirname}/src/index.js"
-      ]
+        "${__dirname}/src/index.js",
+        "${user_config.fs_roots}"
+      ],
+      "env": {
+        "WINCTL_READONLY": "${user_config.read_only}",
+        "WINCTL_ALLOW_DESTRUCTIVE": "${user_config.allow_destructive}",
+        "WINCTL_ENABLE_POWERSHELL": "${user_config.enable_powershell}",
+        "WINCTL_ALLOW_UNRESTRICTED_LAUNCH": "${user_config.allow_unrestricted_launch}",
+        "WINCTL_ALLOW_SENSITIVE_PATHS": "${user_config.allow_sensitive_paths}",
+        "WINCTL_DISABLE_TOOLS": "${user_config.disabled_tools}",
+        "WINCTL_SCREENSHOT_MAX_DIMENSION": "${user_config.screenshot_max_dimension}",
+        "WINCTL_LOG_LEVEL": "${user_config.log_level}"
+      }
     }
   },
+  "user_config": {
+    "read_only": {
+      "type": "boolean",
+      "title": "Somente leitura",
+      "description": "Permite apenas consultar tela, janelas, arquivos e sistema; bloqueia ações que alteram o computador.",
+      "default": false
+    },
+    "enable_powershell": {
+      "type": "boolean",
+      "title": "Permitir PowerShell",
+      "description": "Libera winctl_powershell. ATENÇÃO: comandos PowerShell podem fazer qualquer coisa no computador e ignoram as demais políticas.",
+      "default": false
+    },
+    "allow_destructive": {
+      "type": "boolean",
+      "title": "Permitir ações destrutivas",
+      "description": "Libera encerramento forçado, exclusão permanente e atalhos destrutivos.",
+      "default": false
+    },
+    "fs_roots": {
+      "type": "directory",
+      "title": "Pastas permitidas para arquivos",
+      "description": "Pastas onde as ferramentas winctl_fs_* podem ler e gravar. Sem seleção, usa a pasta do usuário.",
+      "multiple": true,
+      "required": false
+    },
+    "allow_sensitive_paths": {
+      "type": "boolean",
+      "title": "Permitir pastas sensíveis",
+      "description": "Permite acessar .ssh, .aws, perfis de navegador e cofres do Windows. Recomendado: desligado.",
+      "default": false
+    },
+    "allow_unrestricted_launch": {
+      "type": "boolean",
+      "title": "Abrir programas fora das pastas padrão",
+      "description": "Relaxa as pastas e extensões permitidas pelo winctl_app_launch; interpretadores e scripts continuam bloqueados.",
+      "default": false
+    },
+    "disabled_tools": {
+      "type": "string",
+      "title": "Ferramentas desligadas",
+      "description": "Nomes separados por vírgula, como winctl_ui_wait,winctl_key_sequence.",
+      "default": "",
+      "required": false
+    },
+    "screenshot_max_dimension": {
+      "type": "number",
+      "title": "Tamanho padrão das capturas (px)",
+      "description": "Maior lado das capturas. Valores menores economizam tokens; maiores aumentam a nitidez.",
+      "default": 1280,
+      "min": 100,
+      "max": 8000
+    },
+    "log_level": {
+      "type": "string",
+      "title": "Nível de log",
+      "description": "debug, info, warn ou error.",
+      "default": "info",
+      "required": false
+    }
+  },
+  "tools_generated": true,
   "compatibility": {
     "platforms": [
       "win32"

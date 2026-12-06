@@ -12,7 +12,7 @@ Os resultados e tempos podem variar conforme o sistema e a configuração usados
 
 | Suíte | Como rodar | Resultado registrado |
 |---|---|---|
-| Unitários (teclas, política de abertura, filesystem, seleção de PowerShell, trava assíncrona, configuração, JSON ASCII e logs) | npm test | 53 de 53 passaram neste checkout |
+| Unitários (teclas, política de abertura, filesystem, seleção de PowerShell, manifesto da extensão, trava assíncrona, configuração, JSON ASCII e logs) | npm test | 57 de 57 passaram neste checkout |
 | Integração, 6 estágios, com servidor por STDIO e cliente MCP oficial | npm run test:integration | Requer PowerShell normal e desktop Windows; o ambiente isolado bloqueou os workers pelo AuthorizationManager antes das verificações de UI |
 | Dependências sem código nativo | npm run check:native | 1259 arquivos examinados, 14 pacotes, 0 binários e 0 scripts de instalação |
 
@@ -32,7 +32,7 @@ Estágio 5, estabilidade. Chamadas consecutivas e simultâneas, serialização d
 
 Estágio 6, Smart App Control. O roteiro inclui consultas independentes para verificar o estado informado pelo servidor, consultar o log Code Integrity com Get-WinEvent, ler o Registro sem alterações e examinar estaticamente o código em busca de mudanças de política ou proteção. O resultado depende da configuração do computador onde o teste for executado.
 
-As novas ferramentas de arquivos e a seleção de PowerShell também têm cobertura unitária de política: raízes permitidas, links para fora da raiz, caminhos UNC, fluxos alternativos, pastas de credenciais, seleção de versões e fallback. O teste end-to-end de `winctl_fs_*`, `winctl_system_query` e `winctl_powershell` deve ser repetido em uma sessão Windows normal antes de declarar a release validada.
+As novas ferramentas de arquivos, a seleção de PowerShell e as opções do manifesto MCPB também têm cobertura unitária de política: raízes permitidas, links para fora da raiz, caminhos UNC, fluxos alternativos, pastas de credenciais, seleção de versões, fallback, placeholders sem valor e tamanho padrão de captura. O teste end-to-end de `winctl_fs_*`, `winctl_system_query` e `winctl_powershell` deve ser repetido em uma sessão Windows normal antes de declarar a release validada.
 
 Os testes também conferem que o log do servidor é JSON válido, registra horário, ferramenta, duração e resultado, não grava textos digitados nem o conteúdo da área de transferência, e que o encerramento não deixa processos auxiliares órfãos.
 

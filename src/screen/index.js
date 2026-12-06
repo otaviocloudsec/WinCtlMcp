@@ -1,7 +1,8 @@
 import { z, responseFormat, TOOL_ANNOTATIONS } from '../server/schemas.js';
 import { text, asJson } from '../utils/format.js';
 
-export function registerScreenTools({ define }) {
+export function registerScreenTools({ define, config }) {
+  const maxDim = config?.limits?.screenshotDefaultMax ?? 1280;
   define(
     {
       name: 'winctl_screen_info',
@@ -31,7 +32,7 @@ Use antes de winctl_screenshot para escolher o monitor.`,
     {
       name: 'winctl_screenshot',
       title: 'Captura de tela',
-      description: `Captura a tela (padrão: monitor principal, maior lado até 1280 px). O resultado traz a escala e a fórmula para converter coordenadas da imagem em coordenadas reais.
+      description: `Captura a tela (padrão: monitor principal, maior lado até ${maxDim} px). O resultado traz a escala e a fórmula para converter coordenadas da imagem em coordenadas reais.
 Para economizar tokens, prefira region={x,y,width,height} de uma área pequena, ou winctl_ui_find/winctl_window_list quando não precisar ver a tela.`,
       shape: {
         monitor: z.union([z.number().int().min(1).max(16), z.literal('all')]).optional().describe("Monitor (1, 2...) ou 'all'"),
@@ -44,7 +45,7 @@ Para economizar tokens, prefira region={x,y,width,height} de uma área pequena, 
           })
           .optional()
           .describe('Só esta região (prioridade sobre monitor)'),
-        max_dimension: z.number().int().min(100).max(8000).default(1280).describe('Maior lado da imagem, em px (menor = menos tokens)'),
+        max_dimension: z.number().int().min(100).max(8000).default(maxDim).describe('Maior lado da imagem, em px (menor = menos tokens)'),
         format: z.enum(['png', 'jpeg']).default('png').describe("'png' (nítido) ou 'jpeg' (menor)"),
         quality: z.number().int().min(30).max(95).default(80).describe('Qualidade JPEG'),
         include_cursor: z.boolean().default(false).describe('Desenha uma mira na posição do mouse'),
