@@ -2,8 +2,13 @@ test/
 docs/
 scripts/
 .git/
+.github/
 .env
 .env.*
+AGENTS.md
+CLAUDE.md
+CODEX.md
+SECURITY.md
 release/
 *.zip
 *.tar.gz
