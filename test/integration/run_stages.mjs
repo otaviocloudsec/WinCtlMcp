@@ -63,7 +63,7 @@ async function stage1() {
 
   const { tools } = await S.client.listTools();
   toolList = tools;
-  rep.check('34 ferramentas de produção + 2 de teste registradas', tools.length === 36, `${tools.length} ferramentas`);
+  rep.check('42 ferramentas de produção + 2 de teste registradas (PowerShell desligado)', tools.length === 44, `${tools.length} ferramentas`);
   rep.check('Nomes únicos e com prefixo winctl_', new Set(tools.map((t) => t.name)).size === tools.length && tools.every((t) => t.name.startsWith('winctl_')));
   rep.check('Toda ferramenta tem descrição e aceita timeout_ms', tools.every((t) => (t.description ?? '').length > 20 && t.inputSchema?.properties?.timeout_ms));
   rep.check('Toda ferramenta declara anotações (somente leitura / destrutiva)', tools.every((t) => typeof t.annotations?.readOnlyHint === 'boolean' && typeof t.annotations?.destructiveHint === 'boolean'));
@@ -76,7 +76,7 @@ async function stage1() {
   const j = json(r);
   rep.check('winctl_diag_status deep respondeu', !r.isError && Boolean(j), `${r.ms} ms`);
   const names = Object.keys(j?.deep_check ?? {});
-  rep.check('Os 5 processos auxiliares responderam ao teste de ida e volta', names.length === 5 && names.every((n) => j.deep_check[n].ok), names.map((n) => `${n}=${j.deep_check[n].ok ? j.deep_check[n].ms + 'ms' : 'FALHA'}`).join(' '));
+  rep.check('Os 6 processos auxiliares responderam ao teste de ida e volta', names.length === 6 && names.every((n) => j.deep_check[n].ok), names.map((n) => `${n}=${j.deep_check[n].ok ? j.deep_check[n].ms + 'ms' : 'FALHA'}`).join(' '));
   rep.check('Processos auxiliares em FullLanguage, DPI aware, STA (UIA em MTA)', names.every((n) => j.deep_check[n].language === 'FullLanguage' && j.deep_check[n].dpi_aware === true && j.deep_check[n].apartment === (n === 'uia' ? 'MTA' : 'STA')));
   workerPids = names.map((n) => j.deep_check[n].pid).filter(Boolean);
   rep.check('Sem modo somente leitura por padrão e combinações destrutivas bloqueadas', j.read_only === false && j.allow_destructive === false);

@@ -75,18 +75,30 @@ Use o hwnd nas demais ferramentas (winctl_window_action, winctl_ui_tree...). Fil
     {
       name: 'winctl_window_action',
       title: 'Controlar janela',
-      description: `Ativa (traz ao primeiro plano), minimiza, maximiza ou restaura uma janela e confirma o estado final.
-Janelas minimizadas são restauradas antes de ativar. Se o Windows recusar a troca de foco, o resultado diz success=false.
-Esta ferramenta não fecha janelas.`,
+      description: `Ativa, minimiza, maximiza, restaura, fecha (close: como clicar no X; o app pode pedir para salvar) ou move/redimensiona (move_resize com x, y, width, height) uma janela e confirma o resultado.`,
       shape: {
         hwnd,
-        action: z.enum(['activate', 'minimize', 'maximize', 'restore']).describe('Ação a executar'),
+        action: z.enum(['activate', 'minimize', 'maximize', 'restore', 'close', 'move_resize']).describe('Ação a executar'),
+        x: z.number().int().min(-32768).max(32767).optional().describe('move_resize: nova posição X'),
+        y: z.number().int().min(-32768).max(32767).optional().describe('move_resize: nova posição Y'),
+        width: z.number().int().min(50).max(32767).optional().describe('move_resize: nova largura'),
+        height: z.number().int().min(50).max(32767).optional().describe('move_resize: nova altura'),
       },
       annotations: TOOL_ANNOTATIONS.idempotentWrite,
       timeout: 'window_action',
       mutating: true,
     },
     async ({ args, call }) => {
+      if (args.action === 'close') {
+        const c = await call('uia', 'ui.window_op', { hwnd: args.hwnd, op: 'close' });
+        return text(c.closed ? `Janela ${args.hwnd} fechada.` : `NÃO CONFIRMADO: ${c.note}`);
+      }
+      if (args.action === 'move_resize') {
+        if ([args.x, args.y, args.width, args.height].every((v) => v === undefined)) throw new ValidationError('Informe x/y para mover e/ou width/height para redimensionar.');
+        const m = await call('uia', 'ui.window_op', { hwnd: args.hwnd, op: 'move_resize', x: args.x, y: args.y, width: args.width, height: args.height });
+        const b = m.bounds;
+        return text(b ? `Janela ${args.hwnd} agora em ${b.width}x${b.height} em (${b.x},${b.y}).` : `Janela ${args.hwnd} movida/redimensionada.`);
+      }
       const r = await call('windows', 'win.action', { hwnd: args.hwnd, action: args.action });
       const how = r.method ? ` (método: ${r.method})` : '';
       return text(`${r.success ? 'OK' : 'NÃO CONFIRMADO'}: ${args.action}${how}.\n${windowLine(r.window)}`);
