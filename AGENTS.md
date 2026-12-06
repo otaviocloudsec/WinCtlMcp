@@ -69,6 +69,18 @@ Tipos comuns: `feat`, `fix`, `test`, `docs`, `refactor`, `build`, `chore`.
 - `docs/`: documentação do uso, instalação, testes e referência de tools.
 - `manifest.json`, `.mcpbignore` e `release/`: empacotamento MCPB/DXT. Artefatos de `release/` não entram no Git.
 
+## Registro compartilhado de integração
+
+Atualização recebida do colaborador `the_lazy_arta` (GitHub: `zfr9696kgn-star`) e integrada nesta linha de trabalho:
+
+- `src/filesystem/` já contém as tools `winctl_fs_list`, `winctl_fs_search`, `winctl_fs_read`, `winctl_fs_write`, `winctl_fs_edit` e `winctl_fs_batch`, com raízes permitidas, proteção de credenciais, validação de links e exclusão para a Lixeira.
+- `src/system/` já contém `winctl_system_query` para informações do Windows, processos, serviços, eventos e logs em modo somente leitura.
+- `src/powershell/` já contém `winctl_powershell`, mas a tool permanece desligada por padrão e só aparece com `WINCTL_ENABLE_POWERSHELL=1`.
+- `winctl_process_stop`, `close`/`move_resize` em `winctl_window_action`, os workers de arquivos e as extensões de diagnóstico já foram implementados.
+- Os testes `test/unit/filesystem.test.js` e `test/unit/powershell.test.js` já cobrem as novas políticas.
+
+Não recrie nenhuma dessas tools, políticas ou workers. Antes de adicionar funcionalidade parecida, procure os módulos e nomes existentes acima, atualize os testes correspondentes e registre a decisão no handoff da PR. Esta anotação existe para impedir que Claude, Codex ou outro agente implemente a mesma função duas vezes.
+
 ## Comandos confiáveis
 
 No Windows, a partir da raiz do repositório:

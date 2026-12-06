@@ -1,8 +1,8 @@
 # Ferramentas MCP do winctl
 
-Gerado automaticamente por `npm run docs` a partir das definições reais do servidor (winctl 1.0.0). Não edite à mão.
+Gerado automaticamente por `npm run docs` a partir das definições reais do servidor (winctl 1.1.0). Não edite à mão.
 
-Total: **34 ferramentas**.
+Total: **42 ferramentas**.
 
 ## Convenções válidas para todas as ferramentas
 
@@ -81,14 +81,16 @@ Retorna a janela em primeiro plano (hwnd, título, processo, estado, tamanho e p
 
 **Controlar janela** | altera o estado | idempotente
 
-Ativa (traz ao primeiro plano), minimiza, maximiza ou restaura uma janela e confirma o estado final.
-Janelas minimizadas são restauradas antes de ativar. Se o Windows recusar a troca de foco, o resultado diz success=false.
-Esta ferramenta não fecha janelas.
+Ativa, minimiza, maximiza, restaura, fecha (close: como clicar no X; o app pode pedir para salvar) ou move/redimensiona (move_resize com x, y, width, height) uma janela e confirma o resultado.
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |---|---|---|---|---|
 | `hwnd` | inteiro (mín. 1, máx. 9007199254740991) | sim |  | Identificador da janela (hwnd), obtido em winctl_window_list |
-| `action` | `"activate"` ou `"minimize"` ou `"maximize"` ou `"restore"` | sim |  | Ação a executar |
+| `action` | `"activate"` ou `"minimize"` ou `"maximize"` ou `"restore"` ou `"close"` ou `"move_resize"` | sim |  | Ação a executar |
+| `x` | inteiro (mín. -32768, máx. 32767) | não |  | move_resize: nova posição X |
+| `y` | inteiro (mín. -32768, máx. 32767) | não |  | move_resize: nova posição Y |
+| `width` | inteiro (mín. 50, máx. 32767) | não |  | move_resize: nova largura |
+| `height` | inteiro (mín. 50, máx. 32767) | não |  | move_resize: nova altura |
 | `timeout_ms` | inteiro (mín. 500, máx. 120000) | não |  | Prazo em ms (padrão 5000, máx. 120000) |
 
 ### `winctl_window_wait`
@@ -208,6 +210,7 @@ Clica com o mouse real no centro de um elemento (para controles sem padrão Invo
 | `ref` | texto | sim |  | Referência do elemento (ex.: 'e12'), válida enquanto o processo de acessibilidade não for reiniciado |
 | `button` | `"left"` ou `"right"` ou `"middle"` | não | `"left"` |  |
 | `clicks` | inteiro (mín. 1, máx. 3) | não | `1` | 1 = clique, 2 = duplo |
+| `force` | verdadeiro/falso | não | `false` | Clica mesmo se outro elemento estiver por cima |
 | `timeout_ms` | inteiro (mín. 500, máx. 120000) | não |  | Prazo em ms (padrão 5000, máx. 120000) |
 
 ### `winctl_ui_from_point`
@@ -510,3 +513,4 @@ Mostra separadamente os bloqueios que citam este projeto (ou o trecho path_conta
 | `response_format` | `"markdown"` ou `"json"` | não | `"markdown"` | 'markdown' (compacto) ou 'json' (completo) |
 | `timeout_ms` | inteiro (mín. 500, máx. 120000) | não |  | Prazo em ms (padrão 15000, máx. 120000) |
 
+<!-- ferramentas sem grupo: winctl_process_stop, winctl_fs_list, winctl_fs_search, winctl_fs_read, winctl_fs_write, winctl_fs_edit, winctl_fs_batch, winctl_system_query -->

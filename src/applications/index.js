@@ -1,6 +1,6 @@
 import { z, responseFormat, TOOL_ANNOTATIONS } from '../server/schemas.js';
 import { text, asJson, processLine, windowLine } from '../utils/format.js';
-import { ValidationError } from '../utils/errors.js';
+import { ValidationError, PolicyError } from '../utils/errors.js';
 import { resolveLaunchTarget, validateArguments, validateWorkingDir, ALIASES } from './policy.js';
 
 const sleep = (ms, signal) =>
@@ -9,7 +9,10 @@ const sleep = (ms, signal) =>
     signal?.addEventListener('abort', () => { clearTimeout(t); resolve(); }, { once: true });
   });
 
-export function registerApplicationTools({ define, config }) {
+/** Processos que nunca são encerrados (derrubá-los trava ou reinicia o Windows). */
+const PROTECTED_NAMES = ['idle', 'system', 'registry', 'smss', 'csrss', 'wininit', 'winlogon', 'services', 'lsass', 'lsaiso', 'svchost', 'dwm', 'fontdrvhost', 'memory compression', 'secure system', 'msmpeng', 'sihost'];
+
+export function registerApplicationTools({ define, config, workers }) {
   define(
     {
       name: 'winctl_app_list',
@@ -123,6 +126,37 @@ Exemplos: target="notepad"; target="C:\\\\Program Files\\\\App\\\\app.exe", argu
         if (signal?.aborted) break;
       }
       return text(`${head}\nNenhuma janela nova apareceu em ${Date.now() - startedAt} ms (${polls} verificações). O aplicativo pode estar carregando, rodar na bandeja ou ter reaproveitado uma janela existente. Use winctl_window_wait ou winctl_window_list.`);
+    },
+  );
+
+  define(
+    {
+      name: 'winctl_process_stop',
+      title: 'Encerrar processo',
+      description: 'Encerra um processo por pid ou name. Padrão: fechamento educado (como clicar no X; o app pode pedir para salvar). force=true mata o processo (perde dados não salvos) e exige WINCTL_ALLOW_DESTRUCTIVE=1. Processos do sistema e o próprio servidor são protegidos.',
+      shape: {
+        pid: z.number().int().min(1).optional(),
+        name: z.string().min(1).max(100).optional().describe("Nome do processo (ex.: 'notepad')"),
+        all_matches: z.boolean().default(false).describe('Com name: encerra todos os processos com esse nome'),
+        force: z.boolean().default(false),
+        wait_ms: z.number().int().min(0).max(15000).default(3000).describe('Quanto esperar o processo terminar'),
+      },
+      annotations: { ...TOOL_ANNOTATIONS.write, destructiveHint: true },
+      timeout: 'apps',
+      mutating: true,
+      estimate: (a) => (a.wait_ms ?? 3000) + 1000,
+    },
+    async ({ args, call, remaining }) => {
+      if (!args.pid && !args.name) throw new ValidationError('Informe pid ou name.');
+      if (args.force && !config.allowDestructive) {
+        throw new PolicyError('Encerrar à força está bloqueado.', 'Use force=false (fechamento educado) ou defina WINCTL_ALLOW_DESTRUCTIVE=1.');
+      }
+      const protectedPids = [process.pid, process.ppid, ...Object.values(workers).map((w) => w.info().pid)].filter(Boolean);
+      const r = await call('windows', 'app.stop', {
+        pid: args.pid, name: args.name, all_matches: args.all_matches, force: args.force, wait_ms: args.wait_ms,
+        budget_ms: Math.max(500, remaining() - 800), protected_pids: protectedPids, protected_names: PROTECTED_NAMES,
+      });
+      return text(r.results.map((x) => `pid ${x.pid} (${x.name}): ${x.result}`).join('\n'));
     },
   );
 }

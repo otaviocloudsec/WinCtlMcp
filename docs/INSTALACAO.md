@@ -3,7 +3,7 @@
 ## Requisitos
 
 * Windows 11. Outras configurações podem variar. O Smart App Control pode permanecer ligado.
-* Node.js 20.3 ou mais novo, instalado a partir do instalador oficial (o `node.exe` é assinado pela OpenJS Foundation).
+* Node.js 20.3 ou mais novo, instalado a partir do instalador oficial (o `node.exe` é assinado pela OpenJS Foundation). Neste computador: Node 26.13.1 em `C:\Program Files\nodejs\node.exe`.
 * Windows PowerShell 5.1, que já vem no Windows (`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`).
 * Nenhum privilégio de administrador, em nenhuma etapa.
 * Acesso ao registro npm somente para o `npm ci` (instala pacotes de JavaScript puro).
