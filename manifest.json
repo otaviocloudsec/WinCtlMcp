@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "winctlmcp",
+  "display_name": "WinCtlMcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP local para controlar a sessão gráfica do Windows com Node.js e PowerShell.",
+  "author": {
+    "name": "WinCtl MCP contributors"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "src/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/src/index.js"
+      ]
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  }
+}

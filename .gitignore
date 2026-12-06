@@ -1,0 +1,36 @@
+# Dependências e artefatos de build
+node_modules/
+dist/
+build/
+coverage/
+
+# Configuração e segredos locais
+.env
+.env.*
+!.env.example
+winctl.config.json
+
+# Logs, relatórios e backups locais
+logs/
+backups/
+*.log
+*.winctl-tmp
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Pacotes de distribuição gerados localmente
+release/
+*.mcpb
+*.dxt
+*.zip
+*.tar.gz

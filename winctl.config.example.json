@@ -1,0 +1,29 @@
+{
+  "readOnly": false,
+  "allowDestructive": false,
+  "allowUnrestrictedLaunch": false,
+  "logLevel": "info",
+  "workerIdleMs": 300000,
+  "prewarm": [],
+  "disabledTools": [],
+  "timeouts": {
+    "screen": 10000,
+    "windows": 5000,
+    "window_action": 5000,
+    "accessibility": 10000,
+    "ui_action": 5000,
+    "input": 5000,
+    "clipboard": 5000,
+    "apps": 5000,
+    "wait": 10000,
+    "app_launch": 10000,
+    "diagnostics": 15000
+  },
+  "limits": {
+    "treeDefaultDepth": 3,
+    "treeMaxDepth": 8,
+    "treeDefaultNodes": 100,
+    "treeMaxNodes": 600,
+    "typeMaxChars": 5000
+  }
+}

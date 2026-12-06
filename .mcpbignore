@@ -1,0 +1,16 @@
+test/
+docs/
+scripts/
+.git/
+.env
+.env.*
+release/
+*.zip
+*.tar.gz
+*.mcpb
+*.dxt
+security_best_practices_report.md
+logs/
+coverage/
+dist/
+build/
