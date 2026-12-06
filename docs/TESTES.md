@@ -12,7 +12,7 @@ Os resultados e tempos podem variar conforme o sistema e a configuração usados
 
 | Suíte | Como rodar | Resultado registrado |
 |---|---|---|
-| Unitários (teclas, política de abertura, filesystem, seleção de PowerShell, manifesto da extensão, trava assíncrona, configuração, JSON ASCII e logs) | npm test | 57 de 57 passaram neste checkout |
+| Unitários (teclas, política de abertura, filesystem, seleção de PowerShell, manifesto da extensão, handshake STDIO, trava assíncrona, configuração, JSON ASCII e logs) | npm test | 58 de 58 passaram neste checkout |
 | Integração, 6 estágios, com servidor por STDIO e cliente MCP oficial | npm run test:integration | Requer PowerShell normal e desktop Windows; o ambiente isolado bloqueou os workers pelo AuthorizationManager antes das verificações de UI |
 | Dependências sem código nativo | npm run check:native | 1259 arquivos examinados, 14 pacotes, 0 binários e 0 scripts de instalação |
 
