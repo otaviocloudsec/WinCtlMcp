@@ -140,7 +140,7 @@ export function createToolRuntime({ server, config, logger, workers, state }) {
         const m = record(name, ms, false);
         const message = describeError(e);
         m.lastError = message.slice(0, 300);
-        const code = e instanceof WinCtlError ? e.code : 'ERRO_INESPERADO';
+        const code = e instanceof WinCtlError ? e.code : 'ERRO_INTERNO';
         logger.warn('ferramenta', { tool: name, ms, ok: false, codigo: code, erro: message.slice(0, 300), args: summarizeArgs(args, redact) });
         if (releaseOnFailure && (e instanceof WorkerTimeoutError || e instanceof WorkerCrashedError || e instanceof AbortedError)) {
           await releaseInputs();
