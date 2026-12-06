@@ -1,6 +1,6 @@
 {
   "name": "winctl-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Servidor MCP para controle do Windows (tela, janelas, acessibilidade, mouse, teclado, area de transferencia e aplicativos), sem modulos nativos e compativel com o Smart App Control.",
   "type": "module",
   "private": true,
@@ -12,7 +12,7 @@
   "scripts": {
     "build": "npm run check:native",
     "start": "node src/index.js",
-    "test": "node --test test/unit/infra.test.js test/unit/keys.test.js test/unit/policy.test.js test/unit/filesystem.test.js test/unit/powershell.test.js",
+    "test": "node --test test/unit/infra.test.js test/unit/keys.test.js test/unit/policy.test.js test/unit/filesystem.test.js test/unit/powershell.test.js test/unit/extension.test.js",
     "test:integration": "node test/integration/run_stages.mjs",
     "check:native": "node scripts/check_native.mjs",
     "docs": "node scripts/gen_docs.mjs",

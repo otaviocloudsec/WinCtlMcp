@@ -76,6 +76,8 @@ O CursorTouch (`windows-mcp`) **não é removido nem alterado**. As duas entrada
 
 Para mudar o comportamento (somente leitura, prazos, atalhos destrutivos), acrescente um bloco `"env"` à entrada, por exemplo `"env": { "WINCTL_READONLY": "1" }`, ou crie `winctl.config.json` na pasta do projeto (modelo em `winctl.config.example.json`). Depois, reinicie o Claude Desktop.
 
+Ao empacotar como extensão MCPB, as mesmas opções aparecem em `manifest.json`: modo somente leitura, PowerShell opcional, ações destrutivas, raízes de arquivos, pastas sensíveis, ferramentas desligadas, tamanho padrão das capturas e nível de log. As pastas selecionadas são passadas como argumentos ao servidor. Placeholders de opções sem valor são ignorados; não é necessário editar `src/index.js` ou criar uma segunda ferramenta para aplicar essas preferências.
+
 ## Backups e restauração
 
 Cada `install` e `uninstall` cria dois backups com a data e a hora no nome: um ao lado do arquivo de configuração e outro em `%USERPROFILE%\WinCtlMcp\backups\<código do arquivo>\`. O código (8 caracteres) identifica de qual arquivo de configuração o backup veio, e o arquivo `ORIGEM.txt` na pasta diz qual é. Assim, restaurar um arquivo nunca usa o backup de outro. O estado original (sem o `winctl`) usa o prefixo `winctl-backup`; cópias de segurança tiradas antes de uma restauração ou remoção usam `winctl-prev`.
