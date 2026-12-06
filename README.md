@@ -1,6 +1,6 @@
 # WinCtlMcp — servidor MCP para Windows
 
-[![CI](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml/badge.svg)](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/otaviocloudsec/WinCtlMcp)](https://github.com/otaviocloudsec/WinCtlMcp/releases) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml/badge.svg)](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/otaviocloudsec/WinCtlMcp?label=release&cacheSeconds=60)](https://github.com/otaviocloudsec/WinCtlMcp/releases) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 O **WinCtlMcp** é um servidor [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) escrito em Node.js que permite a clientes como Claude Desktop, Codex Desktop e Cursor consultar e controlar uma sessão do Windows.
 
