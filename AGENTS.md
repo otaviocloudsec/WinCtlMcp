@@ -80,6 +80,7 @@ Atualização recebida do colaborador `the_lazy_arta` (GitHub: `zfr9696kgn-star`
 - Os testes `test/unit/filesystem.test.js` e `test/unit/powershell.test.js` já cobrem as novas políticas.
 - O `manifest.json` já expõe as opções MCPB de modo somente leitura, PowerShell opcional, raízes de arquivos, ferramentas desligadas, tamanho padrão de captura e nível de log. `src/config.js` já converte essas opções, ignora placeholders sem valor e aceita as pastas selecionadas como argumentos.
 - `test/unit/extension.test.js` já valida o manifesto contra o `package.json`, as referências de `user_config` e a conversão dessas opções para a configuração do servidor.
+- `src/index.js` usa `StdioServerTransport` diretamente para compatibilidade com clientes que encerram a sondagem `server/discover` e continuam pelo handshake legado; `test/unit/stdio.test.js` cobre esse fallback.
 
 Não recrie nenhuma dessas tools, políticas ou workers. Antes de adicionar funcionalidade parecida, procure os módulos e nomes existentes acima, atualize os testes correspondentes e registre a decisão no handoff da PR. Esta anotação existe para impedir que Claude, Codex ou outro agente implemente a mesma função duas vezes.
 
