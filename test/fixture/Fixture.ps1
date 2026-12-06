@@ -47,8 +47,10 @@ $xaml = @'
       <TextBlock x:Name="lblStatus" Canvas.Left="20" Canvas.Top="12" Width="540" Text="pronto" AutomationProperties.AutomationId="lblStatus"/>
       <TextBox x:Name="txtInput" Canvas.Left="20" Canvas.Top="40" Width="360" Height="28" VerticalContentAlignment="Center"
                AutomationProperties.AutomationId="txtInput" AutomationProperties.Name="Campo de texto"/>
-      <Button x:Name="btnClicar" Content="Clicar" Canvas.Left="400" Canvas.Top="38" Width="150" Height="32" AutomationProperties.AutomationId="btnClicar"/>
-      <CheckBox x:Name="chkOpcao" Content="Opção ativa" Canvas.Left="20" Canvas.Top="88" AutomationProperties.AutomationId="chkOpcao"/>
+      <Button x:Name="btnClicar" Content="Clicar" Canvas.Left="400" Canvas.Top="38" Width="150" Height="32"
+              AutomationProperties.AutomationId="btnClicar" AutomationProperties.Name="Clicar"/>
+      <CheckBox x:Name="chkOpcao" Content="Opção ativa" Canvas.Left="20" Canvas.Top="88"
+                AutomationProperties.AutomationId="chkOpcao" AutomationProperties.Name="Opção ativa"/>
       <ComboBox x:Name="cmbCor" Canvas.Left="240" Canvas.Top="84" Width="200" Height="28" AutomationProperties.AutomationId="cmbCor" AutomationProperties.Name="Cor">
         <ComboBoxItem Content="Vermelho"/>
         <ComboBoxItem Content="Verde"/>
@@ -59,10 +61,9 @@ $xaml = @'
         <ListBoxItem Content="Item dois"/>
         <ListBoxItem Content="Item três"/>
       </ListBox>
-      <Border x:Name="areaMouse" Canvas.Left="240" Canvas.Top="130" Width="320" Height="110" Background="LightSteelBlue"
-              AutomationProperties.AutomationId="areaMouse" AutomationProperties.Name="Área de teste do mouse">
-        <TextBlock Text="área de teste do mouse" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Border>
+      <Button x:Name="areaMouse" Canvas.Left="240" Canvas.Top="130" Width="320" Height="110" Background="LightSteelBlue"
+              BorderThickness="0" Focusable="False" Content="área de teste do mouse"
+              AutomationProperties.AutomationId="areaMouse" AutomationProperties.Name="Área de teste do mouse"/>
       <TabControl x:Name="tabs" Canvas.Left="20" Canvas.Top="260" Width="540" Height="120" AutomationProperties.AutomationId="tabPrincipal">
         <TabItem Header="Aba um" AutomationProperties.AutomationId="tabUm"><TextBlock Text="Conteúdo da aba um" Margin="8"/></TabItem>
         <TabItem Header="Aba dois" AutomationProperties.AutomationId="tabDois"><TextBlock Text="Conteúdo da aba dois" Margin="8"/></TabItem>
