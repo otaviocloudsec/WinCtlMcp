@@ -23,3 +23,9 @@ If private reporting is unavailable, share only a minimal description through a 
 The server controls a local Windows desktop through MCP tools. Reports involving unintended command execution, policy bypasses, secret exposure, unsafe package contents, dependency vulnerabilities or worker isolation are especially important.
 
 Because the product can inspect the screen and send mouse/keyboard input, only connect it to trusted MCP clients. Use `WINCTL_READONLY=1` when write access is not required.
+
+## Repository hygiene
+
+Local configuration (`winctl.config.json`), environment files (`.env`), logs (`logs/`, `*.log`) and packaged archives are ignored by Git and must never be committed. Only `.env.example` and `winctl.config.example.json` are tracked, and they contain no secrets.
+
+PowerShell scripts (`*.ps1`) must keep their UTF8 BOM so that Windows PowerShell 5.1 reads accented text correctly. `npm test` fails if one of them loses it.

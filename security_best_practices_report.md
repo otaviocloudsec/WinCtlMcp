@@ -49,3 +49,20 @@ Não foram localizados arquivos `.env`, logs, dumps, certificados, chaves privad
 ## Resultado
 
 O repositório está adequado para publicação do ponto de vista de exposição acidental de segredos, com o risco operacional do produto documentado e mitigado por padrões seguros. Recomenda-se repetir a auditoria em cada alteração que adicionar dependências, transporte remoto, autenticação ou novas tools.
+
+## Revisões posteriores
+
+### Revisão de 06/12/2026 (PR fix/ps-encoding-bom)
+
+Escopo: restauração do BOM UTF8 nos 14 scripts `.ps1`, `.gitattributes` e `test/unit/encoding.test.js`. Tudo abaixo foi verificado na máquina Windows de desenvolvimento.
+
+1. Nenhum segredo: a varredura de padrões de token (GitHub, AWS, chave privada, `sk-`, `xox`) nos arquivos rastreados e novos retornou 0 ocorrências.
+2. Nenhum arquivo local versionado: `.env`, `winctl.config.json`, `logs/`, `*.log` e `*.zip` seguem no `.gitignore`; só `.env.example` é rastreado.
+3. Nenhum caminho ou email pessoal nos arquivos rastreados.
+4. `npm audit --omit=dev`: 0 vulnerabilidades.
+
+### SEC-004: scripts PowerShell sem BOM
+
+**Severidade:** Baixa (robustez, sem evidência de exploração).
+
+Sem BOM, o Windows PowerShell 5.1 lê o `.ps1` como ANSI e corrompe literais acentuados, o que pode alterar mensagens e comparações de texto dentro dos workers. A correção restaura o BOM nos 14 arquivos e adiciona `test/unit/encoding.test.js`, que falha se qualquer `.ps1` perder o BOM ou tiver erro de sintaxe ou acento corrompido no 5.1 e no PowerShell 7. Prova de regressão: removendo o BOM de `src/workers/common.ps1`, 2 dos 5 testes do arquivo falharam; com o BOM restaurado, os 5 passaram.
