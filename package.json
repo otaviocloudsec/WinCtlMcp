@@ -11,7 +11,7 @@
   "scripts": {
     "build": "npm run check:native",
     "start": "node src/index.js",
-    "test": "node --test test/unit/infra.test.js test/unit/keys.test.js test/unit/policy.test.js",
+    "test": "node --test test/unit/infra.test.js test/unit/keys.test.js test/unit/policy.test.js test/unit/encoding.test.js",
     "test:integration": "node test/integration/run_stages.mjs",
     "check:native": "node scripts/check_native.mjs",
     "docs": "node scripts/gen_docs.mjs",
