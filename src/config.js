@@ -20,6 +20,12 @@ const DEFAULTS = {
   workerStartTimeoutMs: 20000,
   prewarm: [],
   disabledTools: [],
+  // PowerShell executa qualquer comando: desligado por padrão, só liga com WINCTL_ENABLE_POWERSHELL=1 ou enablePowerShell.
+  enablePowerShell: false,
+  // Pastas onde as ferramentas de arquivos podem agir. Vazio = a pasta do usuário (%USERPROFILE%).
+  fsRoots: [],
+  // Pastas com credenciais (.ssh, perfis de navegador, cofres do Windows) ficam fora das ferramentas de arquivos.
+  allowSensitivePaths: false,
   timeouts: {
     screen: 10000,
     windows: 5000,
@@ -33,6 +39,9 @@ const DEFAULTS = {
     app_launch: 10000,
     diagnostics: 15000,
     snapshot: 25000,
+    files: 15000,
+    system: 15000,
+    powershell: 60000,
   },
   limits: {
     treeDefaultDepth: 3,
@@ -52,6 +61,16 @@ const DEFAULTS = {
     appListLimit: 200,
     logTailMax: 500,
     waitMaxMs: 60000,
+    fsListMax: 1000,
+    fsSearchMax: 200,
+    fsReadDefaultLines: 400,
+    fsReadMaxBytes: 2_000_000,
+    fsWriteMaxChars: 2_000_000,
+    fsBatchMaxOps: 50,
+    zipMaxBytes: 4_000_000_000,
+    psMaxCommands: 20,
+    psMaxScriptChars: 100_000,
+    psOutputMaxChars: 30000,
   },
 };
 
@@ -91,6 +110,12 @@ export function loadConfig(env = process.env) {
   if (env.WINCTL_IDLE_MS) cfg.workerIdleMs = Number(env.WINCTL_IDLE_MS);
   if (env.WINCTL_DISABLE_TOOLS) cfg.disabledTools = env.WINCTL_DISABLE_TOOLS.split(',').map((s) => s.trim()).filter(Boolean);
   if (!Array.isArray(cfg.disabledTools)) cfg.disabledTools = [];
+  if (env.WINCTL_ENABLE_POWERSHELL) cfg.enablePowerShell = flag(env.WINCTL_ENABLE_POWERSHELL);
+  if (env.WINCTL_ALLOW_SENSITIVE_PATHS) cfg.allowSensitivePaths = flag(env.WINCTL_ALLOW_SENSITIVE_PATHS);
+  if (env.WINCTL_FS_ROOTS) cfg.fsRoots = env.WINCTL_FS_ROOTS.split(';').map((s) => s.trim()).filter(Boolean);
+  if (!Array.isArray(cfg.fsRoots)) cfg.fsRoots = [];
+  cfg.enablePowerShell = cfg.enablePowerShell === true;
+  cfg.allowSensitivePaths = cfg.allowSensitivePaths === true;
   if (env.WINCTL_PREWARM) cfg.prewarm = env.WINCTL_PREWARM.split(',').map((s) => s.trim()).filter(Boolean);
   for (const key of Object.keys(cfg.timeouts)) {
     const v = env[`WINCTL_TIMEOUT_${key.toUpperCase()}_MS`];

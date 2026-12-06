@@ -23,3 +23,7 @@ If private reporting is unavailable, share only a minimal description through a 
 The server controls a local Windows desktop through MCP tools. Reports involving unintended command execution, policy bypasses, secret exposure, unsafe package contents, dependency vulnerabilities or worker isolation are especially important.
 
 Because the product can inspect the screen and send mouse/keyboard input, only connect it to trusted MCP clients. Use `WINCTL_READONLY=1` when write access is not required.
+
+## High-impact optional features
+
+The filesystem tools are restricted to configured roots and protect credential directories by default. The `winctl_powershell` tool can execute arbitrary PowerShell commands and is disabled by default; only enable it with `WINCTL_ENABLE_POWERSHELL=1` in a trusted, controlled client session. Reports involving bypasses of these safeguards should include the configuration and tool arguments used, without sharing secrets or personal data.

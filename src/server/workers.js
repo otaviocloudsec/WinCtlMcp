@@ -13,6 +13,7 @@ const SCRIPTS = {
   input: { file: 'input_worker.ps1', apartment: 'Sta' },
   uia: { file: 'uia_worker.ps1', apartment: 'Mta' },
   diag: { file: 'diag_worker.ps1', apartment: 'Sta' },
+  files: { file: 'files_worker.ps1', apartment: 'Sta' },
 };
 
 export function createWorkers({ config, logger }) {
