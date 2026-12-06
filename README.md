@@ -1,5 +1,7 @@
 # WinCtl MCP
 
+[![CI](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml/badge.svg)](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/otaviocloudsec/WinCtlMcp)](https://github.com/otaviocloudsec/WinCtlMcp/releases) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Servidor MCP local para Windows, escrito em Node.js, que permite a um cliente MCP observar e interagir com a sessão gráfica por STDIO. Ele usa JavaScript puro e processos auxiliares do Windows PowerShell 5.1, sem módulos nativos de terceiros.
 
 O servidor foi projetado para funcionar sem privilégios de administrador e com limites explícitos de tempo, tamanho e escopo. Como ele pode controlar mouse, teclado, janelas, área de transferência e abertura de aplicativos, trate-o como acesso amplo à sessão local.
