@@ -132,6 +132,13 @@ Os testes unitários podem ser executados em qualquer ambiente Node compatível.
 
 Quem controla a entrada da sessão pode, em princípio, abrir e usar programas pela interface. Use este servidor somente com clientes confiáveis, prefira `WINCTL_READONLY=1` quando possível e revise as permissões do cliente MCP.
 
+## Créditos
+
+Agradecimento especial a **the_lazy_arta** pela colaboração e pelo apoio no desenvolvimento deste projeto.
+
+- Discord: `the_lazy_arta`
+- GitHub: [zfr9696kgn-star](https://github.com/zfr9696kgn-star)
+
 ## Estrutura
 
 ```text
