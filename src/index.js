@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Ponto de entrada do servidor MCP winctl (transporte STDIO).
 // IMPORTANTE: nada aqui escreve em stdout, que pertence ao protocolo MCP. Logs vão para arquivo e stderr.
-import { serveStdio } from '@modelcontextprotocol/server/stdio';
+import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { loadConfig, VERSION } from './config.js';
 import { createLogger } from './utils/logger.js';
 import { createWorkers } from './server/workers.js';
@@ -14,9 +14,15 @@ const state = { startedAt: Date.now() };
 
 logger.info('servidor iniciando', { versao: VERSION, node: process.version, pid: process.pid, somenteLeitura: config.readOnly });
 
-const handle = serveStdio(() => createServer({ config, logger, workers, state }), {
-  onerror: (e) => logger.warn('erro do protocolo MCP', { erro: String(e?.message ?? e).slice(0, 300) }),
-});
+// Use o transporte STDIO direto para manter compatibilidade com clientes que
+// não completam a sondagem moderna server/discover antes do initialize legado.
+// O serveStdio do SDK 2.x faz essa sondagem automaticamente e pode fazer
+// clientes antigos encerrarem o processo antes de concluir o handshake.
+const transport = new StdioServerTransport();
+transport.onerror = (e) => logger.warn('erro do protocolo MCP', { erro: String(e?.message ?? e).slice(0, 300) });
+const server = createServer({ config, logger, workers, state });
+await server.connect(transport);
+const handle = { close: () => server.close() };
 
 // Aquecimento opcional (WINCTL_PREWARM=screen,uia): inicia os processos auxiliares em segundo plano para a primeira chamada ser rápida.
 for (const name of config.prewarm) {
