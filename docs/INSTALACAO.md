@@ -8,7 +8,21 @@
 * Nenhum privilégio de administrador, em nenhuma etapa.
 * Acesso ao registro npm somente para o `npm ci` (instala pacotes de JavaScript puro).
 
-## Instalação passo a passo
+## Método 1: arrastar o .mcpb ou .dxt (sem terminal)
+
+1. Baixe o `.mcpb` (ou `.dxt`, idêntico) da página de releases do projeto.
+2. No Claude Desktop, abra Configurações, aba Extensões, e arraste o arquivo para a área de instalação.
+3. Confirme, ajuste as opções e ative a extensão.
+
+O pacote é autocontido: leva o código, as dependências de produção (somente JavaScript) e o ícone. Não há `npm ci`, build nem `claude:install`. Para atualizar, instale o arquivo da versão nova por cima. Para remover, use o botão de remover da própria aba Extensões.
+
+Para gerar o pacote a partir do código: `npm ci` e `npm run package`. A saída fica em `release/`. A verificação automática (`npm run verify:mcpb`) extrai numa pasta limpa, confere manifesto, ícone, dependências, ausência de binários, BOM dos `.ps1` e ausência de `.env`, `winctl.config.json` e logs, e faz o handshake MCP.
+
+## Método 2: instalação pelo terminal
+
+Atalho: `npm run setup` executa `npm ci`, `npm run build` e `npm run claude:install` em sequência. O passo a passo abaixo detalha cada etapa.
+
+### Passo a passo
 
 1. A pasta do projeto fica em `%USERPROFILE%\WinCtlMcp`. Abra o PowerShell nela.
 2. Instale as dependências a partir do `package-lock.json`, que fixa as versões exatas:

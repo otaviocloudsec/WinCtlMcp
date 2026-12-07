@@ -27,3 +27,7 @@ Because the product can inspect the screen and send mouse/keyboard input, only c
 ## High-impact optional features
 
 The filesystem tools are restricted to configured roots and protect credential directories by default. The `winctl_powershell` tool can execute arbitrary PowerShell commands and is disabled by default; only enable it with `WINCTL_ENABLE_POWERSHELL=1` in a trusted, controlled client session. Reports involving bypasses of these safeguards should include the configuration and tool arguments used, without sharing secrets or personal data.
+
+## Package contents (.mcpb and .dxt)
+
+The self-contained package is built by `npm run package` from `src/`, production dependencies installed with `npm ci --omit=dev --ignore-scripts`, `manifest.json`, `package.json`, `package-lock.json`, `LICENSE`, `README.md` and the icon. The build fails if `scripts/check_native.mjs` finds native code or install scripts, and `npm run verify:mcpb` fails if the archive contains binaries, `node_modules/.bin`, `.env`, `winctl.config.json` or logs. Compare the SHA-256 of a downloaded file with `sha256sums.txt` from the release.
