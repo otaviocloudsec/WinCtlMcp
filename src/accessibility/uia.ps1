@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # uia.ps1: inspeção e interação com a UI Automation do Windows.
 # Usa somente UIAutomationClient/UIAutomationTypes (assemblies do .NET Framework, assinados pela Microsoft).
 # Roda em um worker próprio: se este processo travar, captura de tela, mouse e teclado seguem funcionando.

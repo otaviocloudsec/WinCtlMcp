@@ -7,6 +7,7 @@ import { text, clip } from '../utils/format.js';
 import { ValidationError, NotFoundError, WorkerTimeoutError, AbortedError } from '../utils/errors.js';
 import { POWERSHELL, toAsciiJson } from '../server/WorkerClient.js';
 import { validateWorkingDir } from '../applications/policy.js';
+import { childEnv } from '../utils/childEnv.js';
 
 const RUNNER = path.join(ROOT, 'src', 'powershell', 'runner.ps1');
 const MARK = '@@WCTLPS@@';
@@ -83,6 +84,7 @@ function runPowerShell(exe, request, { timeoutMs, signal, cwd }) {
   return new Promise((resolve, reject) => {
     const child = spawn(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', RUNNER], {
       cwd: cwd || undefined,
+      env: childEnv(),
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'pipe'],
     });

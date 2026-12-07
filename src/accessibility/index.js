@@ -1,6 +1,6 @@
 import { z, optHwnd, ref, controlType, responseFormat, TOOL_ANNOTATIONS } from '../server/schemas.js';
 import { text, asJson, uiNodeLine, rectText, clip } from '../utils/format.js';
-import { ValidationError, WorkerTimeoutError, RemoteError } from '../utils/errors.js';
+import { ValidationError, WaitTimeoutError, RemoteError } from '../utils/errors.js';
 
 const sleep = (ms, signal) =>
   new Promise((resolve) => {
@@ -331,9 +331,7 @@ export function registerAccessibilityTools({ define, config }) {
         await sleep(args.poll_ms, signal);
         if (signal?.aborted) break;
       }
-      throw Object.assign(new WorkerTimeoutError('uia', 'ui_wait', timeoutMs), {
-        message: `A condição "${args.condition}" não foi atendida em ${timeoutMs} ms (${polls} verificações). Último estado: ${last}.`,
-      });
+      throw new WaitTimeoutError(`A condição "${args.condition}" não foi atendida em ${timeoutMs} ms (${polls} verificações). Último estado: ${last}.`, 'Nenhum processo foi reiniciado. Confira o seletor com winctl_ui_find ou aumente timeout_ms.');
     },
   );
 }

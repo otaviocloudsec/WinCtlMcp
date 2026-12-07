@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # system.ps1: consultas SOMENTE LEITURA do sistema (roda no worker de diagnóstico).
 # Informações do Windows, uso de recursos, serviços e logs de eventos, via CIM e Get-WinEvent.
 # =============================================================================

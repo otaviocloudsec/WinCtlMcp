@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { AsyncMutex } from '../utils/mutex.js';
+import { childEnv } from '../utils/childEnv.js';
 import {
   AbortedError,
   RemoteError,
@@ -106,7 +107,7 @@ export class WorkerClient {
     const child = spawn(POWERSHELL, args, {
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
-      env: { ...process.env, ...this.extraEnv },
+      env: childEnv(this.extraEnv),
     });
     this.child = child;
     this.ready = false;

@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # input.ps1: mouse e teclado via SendInput.
 # A estrutura INPUT e o método SendInput são os que o próprio System.Windows.Forms
 # (assinado pela Microsoft) já contém; nada é compilado nem carregado de terceiros.

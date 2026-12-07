@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # filesystem.ps1: ZIP (criar e extrair) e envio para a Lixeira.
 # Só usa assemblies do .NET Framework assinados pela Microsoft (System.IO.Compression e Microsoft.VisualBasic).
 # Os caminhos chegam já validados pelo lado Node (filesystem/policy.js); aqui ficam as checagens de ZIP:

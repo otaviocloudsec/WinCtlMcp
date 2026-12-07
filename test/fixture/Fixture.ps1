@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # Fixture.ps1: janela de teste do WinCtl (WPF puro, assemblies do .NET Framework assinados pela Microsoft).
 # É a "área segura" dos testes: todo clique, tecla e texto dos testes automatizados cai aqui.
 # WPF foi escolhido porque expõe a UI Automation completa (AutomationId, Invoke, Toggle, Value...),

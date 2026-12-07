@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # runner.ps1: executa os comandos de winctl_powershell (um processo novo por chamada).
 # Lê do stdin um JSON {commands, cwd, stop_on_error, max_chars} e escreve no fim do stdout
 # uma linha @@WCTLPS@@<json> com o resultado de cada comando.

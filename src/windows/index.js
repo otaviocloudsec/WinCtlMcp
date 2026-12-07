@@ -1,6 +1,6 @@
 import { z, hwnd, responseFormat, TOOL_ANNOTATIONS } from '../server/schemas.js';
 import { text, asJson, windowLine } from '../utils/format.js';
-import { ValidationError, WorkerTimeoutError } from '../utils/errors.js';
+import { ValidationError, WaitTimeoutError } from '../utils/errors.js';
 
 const sleep = (ms, signal) =>
   new Promise((resolve) => {
@@ -138,7 +138,7 @@ Retorna erro de tempo esgotado, com dica, se nenhuma surgir. Use depois de winct
         await sleep(args.poll_ms, signal);
         if (signal?.aborted) break;
       }
-      throw new WorkerTimeoutError('windows', 'window_wait', timeoutMs);
+      throw new WaitTimeoutError(`Nenhuma janela correspondente apareceu em ${timeoutMs} ms (${polls} verificações).`, 'Nenhum processo foi reiniciado. Confira title_contains, process_name ou pid com winctl_window_list, ou aumente timeout_ms.');
     },
   );
 }

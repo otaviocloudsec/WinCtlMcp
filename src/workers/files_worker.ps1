@@ -1,4 +1,4 @@
-# Worker de arquivos (ZIP e Lixeira). Processo próprio: compactar uma pasta grande nunca bloqueia
+﻿# Worker de arquivos (ZIP e Lixeira). Processo próprio: compactar uma pasta grande nunca bloqueia
 # janelas, tela, mouse ou teclado.
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
