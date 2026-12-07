@@ -1,6 +1,6 @@
 {
   "name": "winctl-mcp",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Servidor MCP para controle do Windows (tela, janelas, acessibilidade, mouse, teclado, area de transferencia e aplicativos), sem modulos nativos e compativel com o Smart App Control.",
   "type": "module",
   "private": true,
