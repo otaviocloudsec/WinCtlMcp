@@ -164,6 +164,10 @@ function describeServers(data) {
 function entry() {
   const entryFile = path.join(ROOT, 'src', 'index.js');
   if (!fs.existsSync(entryFile)) die(`Não achei ${entryFile}.`);
+  // Sem node_modules o servidor fecha logo após o initialize e o Claude Desktop só mostra "Server disconnected".
+  if (!fs.existsSync(path.join(ROOT, 'node_modules', '@modelcontextprotocol', 'server', 'package.json'))) {
+    die(`As dependências não estão instaladas. Rode "npm ci" em ${ROOT} e depois repita o install.`);
+  }
   return { command: process.execPath, args: [entryFile] };
 }
 

@@ -2,11 +2,15 @@
 // O Smart App Control bloqueia binários sem reputação; este projeto só pode depender de JavaScript puro.
 //   node scripts/check_native.mjs          -> relatório legível; código de saída 1 se achar algo
 //   node scripts/check_native.mjs --json   -> relatório em JSON
+//   node scripts/check_native.mjs --root=PASTA -> examina o node_modules de outra pasta (usado ao empacotar o .mcpb)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rootArg = process.argv.find((a) => a.startsWith('--root='));
+const root = rootArg
+  ? path.resolve(rootArg.slice('--root='.length))
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const nm = path.join(root, 'node_modules');
 const asJson = process.argv.includes('--json');
 

@@ -1,8 +1,9 @@
 {
   "name": "winctl-mcp",
-  "version": "1.0.0",
+  "version": "1.2.3",
   "description": "Servidor MCP para controle do Windows (tela, janelas, acessibilidade, mouse, teclado, area de transferencia e aplicativos), sem modulos nativos e compativel com o Smart App Control.",
   "type": "module",
+  "private": true,
   "license": "MIT",
   "main": "src/index.js",
   "engines": {
@@ -11,13 +12,16 @@
   "scripts": {
     "build": "npm run check:native",
     "start": "node src/index.js",
-    "test": "node --test test/unit/infra.test.js test/unit/keys.test.js test/unit/policy.test.js test/unit/encoding.test.js test/unit/errors.test.js",
+    "test": "node --test test/unit/infra.test.js test/unit/keys.test.js test/unit/policy.test.js test/unit/filesystem.test.js test/unit/powershell.test.js test/unit/extension.test.js test/unit/stdio.test.js test/unit/mcpb.test.js test/unit/encoding.test.js test/unit/errors.test.js",
     "test:integration": "node test/integration/run_stages.mjs",
     "check:native": "node scripts/check_native.mjs",
     "docs": "node scripts/gen_docs.mjs",
     "claude:status": "node scripts/claude_desktop_config.mjs status",
     "claude:install": "node scripts/claude_desktop_config.mjs install",
-    "claude:uninstall": "node scripts/claude_desktop_config.mjs uninstall"
+    "claude:uninstall": "node scripts/claude_desktop_config.mjs uninstall",
+    "package": "node scripts/build_mcpb.mjs",
+    "verify:mcpb": "node scripts/verify_mcpb.mjs",
+    "setup": "npm ci && npm run build && npm run claude:install"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",

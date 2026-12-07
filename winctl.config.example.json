@@ -6,6 +6,9 @@
   "workerIdleMs": 300000,
   "prewarm": [],
   "disabledTools": [],
+  "enablePowerShell": false,
+  "fsRoots": [],
+  "allowSensitivePaths": false,
   "timeouts": {
     "screen": 10000,
     "windows": 5000,
@@ -17,9 +20,13 @@
     "apps": 5000,
     "wait": 10000,
     "app_launch": 10000,
-    "diagnostics": 15000
+    "diagnostics": 15000,
+    "files": 15000,
+    "system": 15000,
+    "powershell": 60000
   },
   "limits": {
+    "screenshotDefaultMax": 1280,
     "treeDefaultDepth": 3,
     "treeMaxDepth": 8,
     "treeDefaultNodes": 100,

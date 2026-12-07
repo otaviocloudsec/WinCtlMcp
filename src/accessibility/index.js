@@ -218,11 +218,13 @@ export function registerAccessibilityTools({ define, config }) {
         ref,
         button: z.enum(['left', 'right', 'middle']).default('left'),
         clicks: z.number().int().min(1).max(3).default(1).describe('1 = clique, 2 = duplo'),
+        force: z.boolean().default(false).describe('Clica mesmo se outro elemento estiver por cima'),
       },
       annotations: TOOL_ANNOTATIONS.write,
       timeout: 'ui_action',
       mutating: true,
       releaseOnFailure: true,
+      estimate: () => 6000, // inspeção + conferência do ponto + clique
     },
     async ({ args, call }) => {
       const info = await call('uia', 'ui.info', { ref: args.ref });
@@ -231,6 +233,24 @@ export function registerAccessibilityTools({ define, config }) {
       if (!(info.w > 0 && info.h > 0)) throw new ValidationError('O elemento não tem área visível (retângulo vazio).');
       const x = Math.round(info.x + info.w / 2);
       const y = Math.round(info.y + info.h / 2);
+      // Confiabilidade: confere se o ponto atinge mesmo o elemento; se algo estiver por cima, traz a janela dele
+      // à frente e confere de novo, em vez de clicar no lugar errado.
+      if (!args.force) {
+        let hit = null;
+        try {
+          hit = await call('uia', 'ui.hit_test', { ref: args.ref, x, y }, { max: 3000 });
+          if (!hit.ok && hit.top_hwnd) {
+            await call('windows', 'win.action', { hwnd: hit.top_hwnd, action: 'activate' }, { max: 3000 });
+            hit = await call('uia', 'ui.hit_test', { ref: args.ref, x, y }, { max: 3000 });
+          }
+        } catch (e) {
+          if (!(e instanceof RemoteError)) throw e;
+          hit = null; // alguns aplicativos não respondem ao teste: segue com o clique, como antes
+        }
+        if (hit && !hit.ok) {
+          throw new ValidationError(`O ponto (${x},${y}) está coberto por ${hit.hit || 'outro elemento'}; o clique não foi feito.`, 'Feche ou mova o que está por cima, role até o elemento, ou use force=true.');
+        }
+      }
       await call('input', 'mouse.click', { x, y, button: args.button, clicks: args.clicks });
       return text(`Clique ${args.button}${args.clicks > 1 ? ` x${args.clicks}` : ''} em [${args.ref}] ${info.type} "${clip(info.name, 60)}" no ponto (${x},${y}).`);
     },

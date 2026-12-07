@@ -444,3 +444,67 @@ $script:Handlers['ui.from_point'] = {
   }
   return [ordered]@{ element = $node; ancestors = $chain.ToArray() }
 }
+
+# Fechar, mover e redimensionar janelas pelos padrões Window e Transform da UI Automation (API pública, sem reflexão).
+$script:Handlers['ui.window_op'] = {
+  param($a)
+  $hwnd = [long](Get-Arg $a 'hwnd' 0)
+  $op = [string](Get-Arg $a 'op' '')
+  if ($hwnd -eq 0 -or -not (Test-WinValid $hwnd)) { throw "A janela $hwnd não existe mais. Use window_list para obter um identificador atual." }
+  $el = $script:AE::FromHandle([IntPtr]$hwnd)
+  if ($op -eq 'close') {
+    $wp = Get-UiaPattern $el ([System.Windows.Automation.WindowPattern]::Pattern) 'Window'
+    $wp.Close()
+    $gone = $false
+    for ($i = 0; $i -lt 10 -and -not $gone; $i++) { Start-Sleep -Milliseconds 100; $gone = -not (Test-WinValid $hwnd) }
+    return [ordered]@{ op = 'close'; closed = $gone; note = $(if ($gone) { '' } else { 'A janela continua aberta: o aplicativo pode estar perguntando se deseja salvar. Veja com winctl_screenshot.' }) }
+  }
+  if ($op -ne 'move_resize') { throw "Operação inválida: $op." }
+  $wp = $null
+  if ($el.TryGetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern, [ref]$wp)) {
+    if ([string]$wp.Current.WindowVisualState -ne 'Normal') {
+      $wp.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Normal)
+      Start-Sleep -Milliseconds 200
+    }
+  }
+  $tp = Get-UiaPattern $el ([System.Windows.Automation.TransformPattern]::Pattern) 'Transform'
+  $cur = Get-WinRect $hwnd
+  $x = Get-Arg $a 'x' $null; $y = Get-Arg $a 'y' $null
+  $w = Get-Arg $a 'width' $null; $ht = Get-Arg $a 'height' $null
+  if ($null -ne $x -or $null -ne $y) {
+    if (-not $tp.Current.CanMove) { throw 'Esta janela não pode ser movida.' }
+    $tp.Move([double]$(if ($null -ne $x) { $x } else { $cur.x }), [double]$(if ($null -ne $y) { $y } else { $cur.y }))
+  }
+  if ($null -ne $w -or $null -ne $ht) {
+    if (-not $tp.Current.CanResize) { throw 'Esta janela não pode ser redimensionada.' }
+    $tp.Resize([double]$(if ($null -ne $w) { $w } else { $cur.width }), [double]$(if ($null -ne $ht) { $ht } else { $cur.height }))
+  }
+  Start-Sleep -Milliseconds 120
+  return [ordered]@{ op = 'move_resize'; bounds = (Get-WinRect $hwnd) }
+}
+
+# Confere se o ponto (x,y) realmente atinge o elemento (ou um filho dele) antes de um clique,
+# e devolve a janela de nível superior do elemento para que o Node possa trazê-la à frente.
+$script:Handlers['ui.hit_test'] = {
+  param($a)
+  $el = Get-Ref ([string](Get-Arg $a 'ref' ''))
+  $x = [double](Get-Arg $a 'x' 0)
+  $y = [double](Get-Arg $a 'y' 0)
+  $hit = $script:AE::FromPoint([System.Windows.Point]::new($x, $y))
+  $ok = $false
+  $cur = $hit
+  $guard = 0
+  while ($null -ne $cur -and $guard -lt 25) {
+    if ([System.Windows.Automation.Automation]::Compare($cur, $el)) { $ok = $true; break }
+    $cur = $script:Walker.GetParent($cur)
+    $guard++
+  }
+  $root = $script:AE::RootElement
+  $top = $el
+  $p = $script:Walker.GetParent($top)
+  $guard = 0
+  while ($null -ne $p -and -not [System.Windows.Automation.Automation]::Compare($p, $root) -and $guard -lt 50) { $top = $p; $p = $script:Walker.GetParent($p); $guard++ }
+  $desc = ''
+  try { $desc = ([string]$hit.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') + ' "' + [string]$hit.Current.Name + '"' } catch { }
+  return [ordered]@{ ok = $ok; top_hwnd = [long]$top.Current.NativeWindowHandle; hit = $desc }
+}

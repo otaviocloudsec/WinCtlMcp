@@ -1,26 +1,18 @@
-# WinCtl MCP
+# WinCtlMcp — servidor MCP para Windows
 
-[![CI](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml/badge.svg)](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/otaviocloudsec/WinCtlMcp)](https://github.com/otaviocloudsec/WinCtlMcp/releases) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml/badge.svg)](https://github.com/otaviocloudsec/WinCtlMcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/otaviocloudsec/WinCtlMcp?label=release&cacheSeconds=60)](https://github.com/otaviocloudsec/WinCtlMcp/releases) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Servidor MCP local para Windows, escrito em Node.js, que permite a um cliente MCP observar e interagir com a sessão gráfica por STDIO. Ele usa JavaScript puro e processos auxiliares do Windows PowerShell 5.1, sem módulos nativos de terceiros.
+O **WinCtlMcp** é um servidor [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) escrito em Node.js que permite a clientes como Claude Desktop, Codex Desktop e Cursor consultar e controlar uma sessão do Windows.
 
-O servidor foi projetado para funcionar sem privilégios de administrador e com limites explícitos de tempo, tamanho e escopo. Como ele pode controlar mouse, teclado, janelas, área de transferência e abertura de aplicativos, trate-o como acesso amplo à sessão local.
+Ele usa JavaScript, Windows PowerShell e APIs .NET já disponíveis no Windows. Não usa módulos nativos Node, Python, DLLs de terceiros ou executáveis compilados em tempo de execução. Essa arquitetura foi escolhida para conviver com o Smart App Control (SAC) sem exigir administrador.
 
-## Recursos
+> O servidor controla a sessão gráfica. Mesmo com as políticas de segurança ativadas, trate-o como acesso sensível ao computador e habilite somente as capacidades necessárias.
 
-- Captura de tela em PNG/JPEG, por monitor ou região.
-- Listagem, inspeção e ações sobre janelas.
-- UI Automation para árvore, busca, foco, texto, seleção e ações em controles.
-- Mouse, teclado e área de transferência.
-- Listagem e abertura de aplicativos com política de segurança.
-- Diagnóstico dos workers, logs e Smart App Control/Code Integrity em modo somente leitura.
-- Workers PowerShell isolados por domínio, com timeout, cancelamento e reinício sob demanda.
+## O que o servidor disponibiliza
 
-### Tools MCP
+Nesta versão, a interface MCP é composta por **42 ferramentas de produção**. `winctl_powershell` é uma ferramenta adicional, desligada por padrão, que só aparece quando for explicitamente habilitada.
 
-O projeto expõe 34 tools de produção, agrupadas por domínio:
-
-| Domínio | Tools |
+| Área | Ferramentas |
 | --- | --- |
 | Tela | `winctl_screen_info`, `winctl_screenshot` |
 | Janelas | `winctl_window_list`, `winctl_window_active`, `winctl_window_action`, `winctl_window_wait` |
@@ -28,57 +20,122 @@ O projeto expõe 34 tools de produção, agrupadas por domínio:
 | Mouse | `winctl_mouse_position`, `winctl_mouse_move`, `winctl_mouse_click`, `winctl_mouse_button`, `winctl_mouse_drag`, `winctl_mouse_scroll` |
 | Teclado | `winctl_key_type`, `winctl_key_press`, `winctl_key_hold`, `winctl_key_sequence` |
 | Área de transferência | `winctl_clipboard_get`, `winctl_clipboard_set`, `winctl_clipboard_clear` |
-| Aplicativos | `winctl_app_list`, `winctl_app_info`, `winctl_app_launch` |
+| Aplicativos | `winctl_app_list`, `winctl_app_info`, `winctl_app_launch`, `winctl_process_stop` |
+| Sistema | `winctl_system_query` para informações do Windows, processos, serviços e eventos |
+| Arquivos | `winctl_fs_list`, `winctl_fs_search`, `winctl_fs_read`, `winctl_fs_write`, `winctl_fs_edit`, `winctl_fs_batch` |
 | Diagnóstico | `winctl_diag_status`, `winctl_diag_logs`, `winctl_security_check` |
+| Opcional | `winctl_powershell`, somente com `WINCTL_ENABLE_POWERSHELL=1` |
 
-Não há resources nem prompts MCP registrados atualmente. A referência completa dos parâmetros é gerada a partir das definições reais pelo comando `npm run docs` e fica em [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md).
+O projeto não registra resources ou prompts MCP nesta versão; a integração pública é feita por ferramentas.
 
-## Pré-requisitos
+Documentação detalhada: [referência das ferramentas](docs/FERRAMENTAS.md), [instalação e manutenção](docs/INSTALACAO.md) e [testes](docs/TESTES.md).
 
-- Windows 11; outras versões e configurações podem variar.
-- Node.js 20.3 ou mais recente.
+## Requisitos
+
+- Windows 11. Outras versões e configurações podem variar.
+- Node.js **20.3 ou mais recente**.
 - Windows PowerShell 5.1, incluído no Windows.
-- Nenhum privilégio de administrador.
+- Sessão gráfica desbloqueada para capturas, UI Automation, mouse e teclado.
+- Administrador não é necessário.
 
 ## Instalação
 
-No PowerShell, dentro da pasta do repositório:
+Há dois métodos. Escolha um.
+
+### Método 1: arrastar o arquivo, sem terminal
+
+Não precisa de Git, npm nem comandos. O pacote já traz as dependências.
+
+1. Baixe `winctlmcp-vX.Y.Z-win32.mcpb` (ou o `.dxt`, que é idêntico) na [página de releases](https://github.com/otaviocloudsec/WinCtlMcp/releases).
+2. No Claude Desktop, abra **Configurações, Extensões**.
+3. Arraste o arquivo para a área "Arraste arquivos .MCPB ou .DXT aqui para instalar" e confirme.
+4. Ajuste as opções da extensão (somente leitura, PowerShell, pastas permitidas) e ative-a.
+
+Requisitos: apenas o Claude Desktop, que já inclui o Node.js usado pela extensão. Se o Windows marcar o arquivo como baixado da internet, o pacote continua funcionando, pois o servidor não depende de scripts externos.
+
+Para conferir a integridade, compare o SHA-256 do arquivo com o `sha256sums.txt` da release.
+
+### Método 2: terminal, a partir do código
+
+Na raiz do projeto, com Node.js 20.3 ou mais recente:
 
 ```powershell
-npm install
-npm run build
+npm run setup
 ```
 
-`npm run build` valida as dependências instaladas e falha se encontrar binários nativos, executáveis disfarçados ou scripts de instalação inesperados. Em uma instalação reproduzível, use `npm ci` no lugar de `npm install`.
+Esse comando executa `npm ci`, `npm run build` (verificação de dependências nativas, esperado `RESULTADO: OK, somente JavaScript e dados.`) e `npm run claude:install`, que grava a configuração com backup e preserva os outros servidores MCP.
+
+Feche o Claude Desktop pela bandeja do sistema e abra-o novamente. Para consultar o estado sem exibir valores de ambiente:
+
+```powershell
+npm run claude:status
+```
+
+### Gerar o pacote você mesmo
+
+```powershell
+npm ci
+npm run package
+```
+
+O comando monta o pacote em `release/`, com `node_modules` de produção, ícone (`assets/icon.png`) e os `.ps1` com BOM UTF-8. Ele roda `npm run verify:mcpb` ao final: extrai o pacote numa pasta limpa, inicia o servidor e confirma `initialize` e `tools/list`. Para verificar um arquivo qualquer: `npm run verify:mcpb -- caminho\do\arquivo.mcpb`.
+
+A release é automática: ao entrar na `main` uma versão nova do `package.json`, o workflow `.github/workflows/release.yml` cria a tag `vX.Y.Z` e anexa `.mcpb`, `.dxt`, código-fonte e `sha256sums.txt`.
+
+Detalhes de atualização, backup, restauração e desinstalação estão em [docs/INSTALACAO.md](docs/INSTALACAO.md).
 
 ## Configuração
 
-O servidor aceita `winctl.config.json` (modelo em [winctl.config.example.json](winctl.config.example.json)) e variáveis `WINCTL_*`. O arquivo [.env.example](.env.example) lista exemplos seguros, mas o servidor não carrega `.env` sozinho: exporte as variáveis no shell ou coloque-as no campo `env` do cliente MCP.
+### `.env.example`
 
-Para começar com menor risco, mantenha:
+O repositório inclui [.env.example](.env.example) como uma lista segura das variáveis disponíveis. O servidor **não carrega `.env` automaticamente**: isso evita que uma configuração escondida altere uma sessão MCP.
 
-```text
-WINCTL_READONLY=1
-WINCTL_ALLOW_DESTRUCTIVE=0
-WINCTL_ALLOW_UNRESTRICTED_LAUNCH=0
+Use o arquivo como referência e replique os valores no bloco `env` do cliente MCP ou defina-os no PowerShell antes de iniciar:
+
+```powershell
+Copy-Item .env.example .env
+$env:WINCTL_READONLY = '1'
+$env:WINCTL_FS_ROOTS = 'C:\Users\SEU_USUARIO\Documents;D:\Projetos'
+$env:WINCTL_SCREENSHOT_MAX_DIMENSION = '1280'
+npm start
 ```
 
-As variáveis de ambiente têm prioridade sobre `winctl.config.json`, que por sua vez tem prioridade sobre os padrões internos. Consulte a tabela completa em [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md) e os detalhes operacionais em [docs/INSTALACAO.md](docs/INSTALACAO.md).
+Variáveis mais importantes:
 
-## Configuração em clientes MCP
+| Variável | Padrão | Efeito |
+| --- | --- | --- |
+| `WINCTL_READONLY` | `0` | Bloqueia ferramentas que alteram o computador quando `1`. |
+| `WINCTL_FS_ROOTS` | pasta do usuário | Lista de raízes permitidas para `winctl_fs_*`, separadas por `;`. |
+| `WINCTL_ENABLE_POWERSHELL` | `0` | Expõe `winctl_powershell`; essa ferramenta pode executar comandos arbitrários. |
+| `WINCTL_ALLOW_DESTRUCTIVE` | `0` | Libera exclusão permanente, encerramento forçado e atalhos destrutivos. |
+| `WINCTL_ALLOW_SENSITIVE_PATHS` | `0` | Permite pastas de credenciais; mantenha desligado normalmente. |
+| `WINCTL_SCREENSHOT_MAX_DIMENSION` | `1280` | Maior lado padrão das capturas, em pixels. |
+| `WINCTL_DISABLE_TOOLS` | vazio | Desliga ferramentas por nome, separadas por vírgula. |
+| `WINCTL_LOG_LEVEL` | `info` | `debug`, `info`, `warn` ou `error`. |
 
-O exemplo abaixo usa o formato `mcpServers` aceito por Claude Desktop. Codex Desktop, Cursor e clientes compatíveis com MCP STDIO usam a mesma ideia: substitua os dois caminhos pelo caminho absoluto da sua cópia do repositório e preserve as barras invertidas escapadas no JSON.
+Também é possível usar `winctl.config.json`; o modelo está em [winctl.config.example.json](winctl.config.example.json). Não versione a cópia real, pois ela pode conter caminhos pessoais.
+
+### Configuração da extensão MCPB
+
+O [manifest.json](manifest.json) expõe essas opções na tela de configuração da extensão. As pastas escolhidas são recebidas como argumentos e convertidas em `fsRoots`; placeholders sem valor são ignorados.
+
+## Conectar manualmente em um cliente MCP
+
+Para Claude Desktop, Codex Desktop, Cursor ou outro cliente que aceite `mcpServers`, use um caminho absoluto para o projeto. Este exemplo é válido em JSON:
 
 ```json
 {
   "mcpServers": {
-    "winctl": {
-      "command": "C:\\Program Files\\nodejs\\node.exe",
+    "winctlmcp": {
+      "command": "node",
       "args": [
-        "C:\\Users\\SEU_USUARIO\\WinCtlMcp\\src\\index.js"
+        "C:\\Users\\SEU_USUARIO\\Documents\\Codex\\WinCtlMcp\\src\\index.js"
       ],
       "env": {
         "WINCTL_READONLY": "1",
+        "WINCTL_FS_ROOTS": "C:\\Users\\SEU_USUARIO\\Documents;D:\\Projetos",
+        "WINCTL_ENABLE_POWERSHELL": "0",
+        "WINCTL_SCREENSHOT_MAX_DIMENSION": "1280",
         "WINCTL_LOG_LEVEL": "info"
       }
     }
@@ -86,71 +143,95 @@ O exemplo abaixo usa o formato `mcpServers` aceito por Claude Desktop. Codex Des
 }
 ```
 
-O `command` também pode ser `node` quando o cliente herdar um `PATH` que contenha o Node.js. O caminho do arquivo `src/index.js` deve ser absoluto. Depois de salvar a configuração, reinicie o cliente MCP por completo.
+Se `node` não estiver no `PATH`, substitua `command` pelo caminho completo, por exemplo `C:\\Program Files\\nodejs\\node.exe`. Depois de salvar a configuração, reinicie completamente o cliente.
 
-Para Claude Desktop, o instalador reversível incluído no projeto pode criar a entrada e fazer backup da configuração existente:
+## Rodar localmente
 
-```powershell
-npm run claude:status
-npm run claude:install
-```
-
-Use `node scripts/claude_desktop_config.mjs install --dry-run` para simular a alteração.
-
-## Executar localmente
-
-O servidor fala o protocolo MCP por STDIO; por isso, não escreva mensagens de diagnóstico em stdout.
+O servidor usa STDIO e fica aguardando mensagens MCP; isso é esperado quando executado diretamente:
 
 ```powershell
 npm start
 ```
 
-Para verificar a dependência nativa, rodar testes e regenerar a documentação:
+Para uma execução real, prefira iniciar pelo cliente MCP. Para testar sem alterar o sistema:
 
 ```powershell
-npm run check:native
+$env:WINCTL_READONLY = '1'
+npm start
+```
+
+O servidor grava logs estruturados em `logs/winctl.log`. Texto digitado, conteúdo da área de transferência e argumentos de programas não são gravados.
+
+## Testes e validação
+
+```powershell
 npm test
+npm run build
 npm run docs
 ```
 
-O teste de integração abre uma janela de teste, move o cursor e envia entradas por cerca de um minuto. Não use mouse ou teclado durante sua execução:
+- `npm test`: testes unitários de configuração, manifesto, políticas, arquivos, PowerShell, teclas e infraestrutura.
+- `npm run build`: rejeita dependências nativas e scripts de instalação inesperados.
+- `npm run docs`: regenera [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md).
+- `npm run test:integration`: executa seis estágios em uma sessão Windows real, incluindo uma janela WPF e movimentos de mouse/teclado. Não rode enquanto outra pessoa ou automação estiver usando a sessão.
 
-```powershell
-npm run test:integration
+O teste de integração pode ser limitado por políticas do PowerShell, sessão bloqueada, UAC ou falta de desktop interativo. Nesse caso, registre a limitação; não considere a integração aprovada apenas porque os testes unitários passaram.
+
+## Segurança e limites
+
+- O modo `WINCTL_READONLY=1` é recomendado para consultas.
+- `winctl_powershell` fica desligado por padrão porque pode executar qualquer comando e ignora as demais políticas de arquivos e aplicativos.
+- Ferramentas de arquivo ficam limitadas a `WINCTL_FS_ROOTS`, conferem caminhos reais e enviam exclusões para a Lixeira por padrão.
+- Pastas de credenciais, como `.ssh`, `.aws` e perfis de navegador, são bloqueadas por padrão.
+- `winctl_app_launch` permite apenas alvos aprovados; interpretadores, scripts, caminhos de rede e esquemas perigosos são recusados.
+- O servidor não pede elevação e não altera políticas, Registro ou configurações de segurança do Windows.
+- Teclado e mouse ainda podem controlar a sessão; use o servidor somente com clientes e instruções confiáveis.
+
+Leia [SECURITY.md](SECURITY.md) antes de habilitar permissões adicionais.
+
+## Arquitetura
+
+```text
+src/index.js                 entrada: confere Node e dependências
+src/main.js                  inicia o servidor MCP por STDIO
+src/server/                  runtime, schemas e clientes dos workers
+src/screen|windows|.../      módulos de ferramentas por domínio
+src/filesystem/              arquivos com raízes e políticas de segurança
+src/system/                  consultas de sistema somente leitura
+src/powershell/              PowerShell opcional, desligado por padrão
+src/workers/                 processos auxiliares PowerShell isolados
+scripts/                     verificação, documentação e integração com Claude
+test/unit/                   testes rápidos e determinísticos
+test/integration/            testes reais da sessão Windows
+docs/                        instalação, testes e referência das ferramentas
 ```
 
-Os testes unitários podem ser executados em qualquer ambiente Node compatível. A integração precisa de Windows, PowerShell, desktop desbloqueado e uma sessão gráfica comum. Veja resultados e limitações em [docs/TESTES.md](docs/TESTES.md).
+Cada domínio PowerShell roda em um processo separado. Chamadas têm prazo, cancelamento e reinício sob demanda para evitar que uma ferramenta fique pendente indefinidamente.
 
-## Segurança e privacidade
+## Solução de problemas
 
-- O modo somente leitura pode ser ativado com `WINCTL_READONLY=1`.
-- `winctl_app_launch` bloqueia interpretadores, scripts, instaladores, caminhos UNC e esquemas não permitidos por padrão.
-- Atalhos destrutivos e abertura irrestrita permanecem desativados por padrão.
-- Não há credenciais ou tokens necessários para executar o projeto.
-- Logs registram metadados operacionais, mas não devem receber texto digitado, conteúdo da área de transferência ou argumentos de programas.
-- Não publique a pasta `logs/`, arquivos `.env` ou `winctl.config.json`; todos estão no `.gitignore`.
+| Sintoma | Ação recomendada |
+| --- | --- |
+| "Server disconnected" logo após iniciar | Rode `npm ci` na pasta do projeto (cada download novo precisa disso) e reinicie o cliente. O motivo exato fica em `logs/startup-error.log`. |
+| O servidor não aparece no cliente | Feche o cliente pela bandeja e abra novamente; confirme `npm run claude:status`. |
+| Uma opção da extensão não surte efeito | Confira a versão do `manifest.json`, remova placeholders `${user_config...}` sem valor e reinicie o cliente. |
+| Worker PowerShell falha ao iniciar | Confirme PowerShell 5.1 e, se necessário, remova a marca de download dos `.ps1` com `Unblock-File`; não altere políticas de execução. |
+| UI Automation não encontra controles | Refaça `winctl_ui_find` ou `winctl_ui_tree`; referências expiram quando o worker reinicia. |
+| Entrada é recusada | Ative uma janela não elevada, desbloqueie a sessão e verifique se `WINCTL_READONLY=1` está impedindo a ação. |
+| Smart App Control bloqueia algo | Use `winctl_security_check`, identifique o evento do Code Integrity e não tente contornar a proteção. |
 
-Quem controla a entrada da sessão pode, em princípio, abrir e usar programas pela interface. Use este servidor somente com clientes confiáveis, prefira `WINCTL_READONLY=1` quando possível e revise as permissões do cliente MCP.
+## Coordenação entre agentes
+
+Antes de editar, leia [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) e [CODEX.md](CODEX.md). Eles registram o estado compartilhado entre Claude, Codex e colaboradores para evitar a implementação duplicada das ferramentas de arquivos, sistema, PowerShell, configuração da extensão e workers.
 
 ## Créditos
 
-Agradecimento especial a **the_lazy_arta** pela colaboração e pelo apoio no desenvolvimento deste projeto.
+O projeto é mantido por `otaviocloudsec` e conta com a colaboração técnica de **the_lazy_arta**, que contribuiu para a evolução do servidor, das ferramentas de arquivos/sistema/PowerShell, dos testes e da experiência de empacotamento da extensão.
 
-- Discord: `the_lazy_arta`
+Se você usar ou modificar este projeto, preserve este crédito e consulte o histórico do repositório para atribuir mudanças futuras corretamente.
+
+- Discord: **the_lazy_arta**
 - GitHub: [zfr9696kgn-star](https://github.com/zfr9696kgn-star)
-
-## Estrutura
-
-```text
-src/index.js              entrada STDIO do servidor
-src/server/               registro de tools, runtime e workers
-src/<domínio>/             implementação Node.js e ponte PowerShell
-src/workers/               scripts PowerShell dos processos auxiliares
-scripts/                   instalação do Claude, testes auxiliares e docs
-test/unit/                 testes rápidos com node:test
-test/integration/          testes com servidor real e janela Windows
-docs/                      referência de tools, instalação e testes
-```
 
 ## Licença
 

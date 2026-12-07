@@ -1,0 +1,60 @@
+name: Release
+
+# Ao entrar na main uma versão nova (package.json), publica a release com o pacote autocontido.
+# Se a tag vX.Y.Z já existir, não faz nada.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: npm
+
+      - name: Ler versão e checar se já existe
+        id: ver
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar, validar e empacotar
+        if: steps.ver.outputs.exists == 'false'
+        run: |
+          npm ci
+          npm run build
+          npm run package
+
+      - name: Arquivos de código-fonte e somas
+        if: steps.ver.outputs.exists == 'false'
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          git archive --format=zip -o "release/winctlmcp-v$V-src.zip" --prefix="WinCtlMcp-$V/" HEAD
+          git archive --format=tar.gz -o "release/winctlmcp-v$V-src.tar.gz" --prefix="WinCtlMcp-$V/" HEAD
+          cd release
+          sha256sum "winctlmcp-v$V-win32.mcpb" "winctlmcp-v$V-win32.dxt" "winctlmcp-v$V-src.zip" "winctlmcp-v$V-src.tar.gz" > sha256sums.txt
+
+      - name: Criar a release
+        if: steps.ver.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          gh release create "v$V" --target "$GITHUB_SHA" --title "v$V" --generate-notes \
+            release/winctlmcp-v$V-win32.mcpb release/winctlmcp-v$V-win32.dxt \
+            release/winctlmcp-v$V-src.zip release/winctlmcp-v$V-src.tar.gz release/sha256sums.txt

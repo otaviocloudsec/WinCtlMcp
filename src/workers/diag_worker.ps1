@@ -4,4 +4,5 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'common.ps1')
 . (Join-Path $here '..\diagnostics\diagnostics.ps1')
+. (Join-Path $here '..\system\system.ps1')
 Start-WorkerLoop 'diag'

@@ -120,3 +120,62 @@ $script:Handlers['app.launch'] = {
   }
   return [ordered]@{ started = $true; pid = $procId; process = $name; input_idle = $idle; note = $(if ($procId -eq 0) { 'O Windows entregou o pedido a um aplicativo já em execução ou ao programa associado; não há PID próprio.' } else { '' }) }
 }
+
+# Encerra processos. Padrão: fechamento educado (CloseMainWindow, como clicar no X: o aplicativo pode pedir para salvar).
+# force=true usa Kill (a checagem de allowDestructive é feita no Node). Processos protegidos nunca são tocados.
+$script:Handlers['app.stop'] = {
+  param($a)
+  $procId = [int](Get-Arg $a 'pid' 0)
+  $name = [string](Get-Arg $a 'name' '')
+  $all = [bool](Get-Arg $a 'all_matches' $false)
+  $force = [bool](Get-Arg $a 'force' $false)
+  $waitMs = [int](Get-Arg $a 'wait_ms' 3000)
+  $budgetMs = [int](Get-Arg $a 'budget_ms' 4000)
+  $protectedPids = @(Get-Arg $a 'protected_pids' @()) | ForEach-Object { [int]$_ }
+  $protectedNames = @(Get-Arg $a 'protected_names' @()) | ForEach-Object { ([string]$_).ToLowerInvariant() }
+
+  $targets = @()
+  if ($procId -ne 0) {
+    try { $targets = @([System.Diagnostics.Process]::GetProcessById($procId)) } catch { throw "O processo $procId não existe." }
+  } elseif ($name) {
+    $n = $name
+    if ($n.ToLowerInvariant().EndsWith('.exe')) { $n = $n.Substring(0, $n.Length - 4) }
+    $targets = @([System.Diagnostics.Process]::GetProcessesByName($n))
+    if ($targets.Count -eq 0) { throw "Nenhum processo chamado $name está em execução." }
+    if ($targets.Count -gt 1 -and -not $all) {
+      $ids = ($targets | ForEach-Object { $_.Id }) -join ', '
+      foreach ($t in $targets) { $t.Dispose() }
+      throw "Há $($targets.Count) processos chamados ${name} (pids $ids). Informe pid, ou all_matches=true para encerrar todos."
+    }
+  } else { throw 'Informe pid ou name.' }
+
+  $sw = [System.Diagnostics.Stopwatch]::StartNew()
+  $results = New-Object System.Collections.ArrayList
+  foreach ($p in $targets) {
+    try {
+      $pn = [string]$p.ProcessName
+      $r = [ordered]@{ pid = [int]$p.Id; name = $pn; result = '' }
+      if ($protectedPids -contains [int]$p.Id -or $protectedNames -contains $pn.ToLowerInvariant()) {
+        $r.result = 'protegido (não encerrado)'
+      } elseif ($p.HasExited) {
+        $r.result = 'já tinha terminado'
+      } else {
+        $left = [Math]::Max(0, [Math]::Min($waitMs, $budgetMs - [int]$sw.ElapsedMilliseconds))
+        if ($force) {
+          $p.Kill()
+          $r.result = $(if ($p.WaitForExit([Math]::Max(200, $left))) { 'encerrado à força' } else { 'encerramento forçado pedido, ainda finalizando' })
+        } else {
+          $sent = $false
+          try { $sent = $p.CloseMainWindow() } catch { $sent = $false }
+          if (-not $sent) { $r.result = 'sem janela principal: não dá para fechar de forma educada (use force=true)' }
+          elseif ($p.WaitForExit($left)) { $r.result = 'fechado' }
+          else { $r.result = 'pedido de fechamento enviado, mas ainda aberto (pode estar perguntando se deseja salvar)' }
+        }
+      }
+      [void]$results.Add($r)
+    } catch {
+      [void]$results.Add([ordered]@{ pid = [int]$p.Id; name = [string]$p.ProcessName; result = "erro: $((Get-RootException $_.Exception).Message)" })
+    } finally { $p.Dispose() }
+  }
+  return [ordered]@{ results = $results.ToArray() }
+}

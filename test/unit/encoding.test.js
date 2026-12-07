@@ -117,3 +117,12 @@ for (const [label, key] of [['Windows PowerShell 5.1', 'v51'], ['PowerShell 7', 
     assert.ok(rows.some((r) => r.acentos > 0), 'nenhum texto acentuado foi examinado');
   });
 }
+test('childEnv remove PSModulePath (qualquer caixa) e preserva o resto', async () => {
+  const { childEnv } = await import('../../src/utils/childEnv.js');
+  process.env.PSModulePath = 'C:\\x';
+  const e = childEnv({ A: '1' });
+  assert.equal(Object.keys(e).some((k) => k.toLowerCase() === 'psmodulepath'), false);
+  assert.equal(e.A, '1');
+  assert.ok(e.PATH || e.Path);
+  delete process.env.PSModulePath;
+});
