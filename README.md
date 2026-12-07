@@ -171,7 +171,8 @@ Leia [SECURITY.md](SECURITY.md) antes de habilitar permissões adicionais.
 ## Arquitetura
 
 ```text
-src/index.js                 entrada STDIO do servidor MCP
+src/index.js                 entrada: confere Node e dependências
+src/main.js                  inicia o servidor MCP por STDIO
 src/server/                  runtime, schemas e clientes dos workers
 src/screen|windows|.../      módulos de ferramentas por domínio
 src/filesystem/              arquivos com raízes e políticas de segurança
@@ -190,6 +191,7 @@ Cada domínio PowerShell roda em um processo separado. Chamadas têm prazo, canc
 
 | Sintoma | Ação recomendada |
 | --- | --- |
+| "Server disconnected" logo após iniciar | Rode `npm ci` na pasta do projeto (cada download novo precisa disso) e reinicie o cliente. O motivo exato fica em `logs/startup-error.log`. |
 | O servidor não aparece no cliente | Feche o cliente pela bandeja e abra novamente; confirme `npm run claude:status`. |
 | Uma opção da extensão não surte efeito | Confira a versão do `manifest.json`, remova placeholders `${user_config...}` sem valor e reinicie o cliente. |
 | Worker PowerShell falha ao iniciar | Confirme PowerShell 5.1 e, se necessário, remova a marca de download dos `.ps1` com `Unblock-File`; não altere políticas de execução. |
