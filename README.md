@@ -40,26 +40,47 @@ Documentação detalhada: [referência das ferramentas](docs/FERRAMENTAS.md), [i
 
 ## Instalação
 
-Na raiz do projeto:
+Há dois métodos. Escolha um.
+
+### Método 1: arrastar o arquivo, sem terminal
+
+Não precisa de Git, npm nem comandos. O pacote já traz as dependências.
+
+1. Baixe `winctlmcp-vX.Y.Z-win32.mcpb` (ou o `.dxt`, que é idêntico) na [página de releases](https://github.com/otaviocloudsec/WinCtlMcp/releases).
+2. No Claude Desktop, abra **Configurações, Extensões**.
+3. Arraste o arquivo para a área "Arraste arquivos .MCPB ou .DXT aqui para instalar" e confirme.
+4. Ajuste as opções da extensão (somente leitura, PowerShell, pastas permitidas) e ative-a.
+
+Requisitos: apenas o Claude Desktop, que já inclui o Node.js usado pela extensão. Se o Windows marcar o arquivo como baixado da internet, o pacote continua funcionando, pois o servidor não depende de scripts externos.
+
+Para conferir a integridade, compare o SHA-256 do arquivo com o `sha256sums.txt` da release.
+
+### Método 2: terminal, a partir do código
+
+Na raiz do projeto, com Node.js 20.3 ou mais recente:
 
 ```powershell
-npm ci
-npm run build
+npm run setup
 ```
 
-`npm run build` executa a verificação de dependências nativas. O resultado esperado é `RESULTADO: OK, somente JavaScript e dados.`
+Esse comando executa `npm ci`, `npm run build` (verificação de dependências nativas, esperado `RESULTADO: OK, somente JavaScript e dados.`) e `npm run claude:install`, que grava a configuração com backup e preserva os outros servidores MCP.
 
-Para instalar no Claude Desktop com backup da configuração existente:
-
-```powershell
-npm run claude:install
-```
-
-Feche o Claude Desktop pela bandeja do sistema e abra-o novamente. A instalação preserva os outros servidores MCP. Para consultar o estado sem exibir valores de ambiente:
+Feche o Claude Desktop pela bandeja do sistema e abra-o novamente. Para consultar o estado sem exibir valores de ambiente:
 
 ```powershell
 npm run claude:status
 ```
+
+### Gerar o pacote você mesmo
+
+```powershell
+npm ci
+npm run package
+```
+
+O comando monta o pacote em `release/`, com `node_modules` de produção, ícone (`assets/icon.png`) e os `.ps1` com BOM UTF-8. Ele roda `npm run verify:mcpb` ao final: extrai o pacote numa pasta limpa, inicia o servidor e confirma `initialize` e `tools/list`. Para verificar um arquivo qualquer: `npm run verify:mcpb -- caminho\do\arquivo.mcpb`.
+
+A release é automática: ao entrar na `main` uma versão nova do `package.json`, o workflow `.github/workflows/release.yml` cria a tag `vX.Y.Z` e anexa `.mcpb`, `.dxt`, código-fonte e `sha256sums.txt`.
 
 Detalhes de atualização, backup, restauração e desinstalação estão em [docs/INSTALACAO.md](docs/INSTALACAO.md).
 

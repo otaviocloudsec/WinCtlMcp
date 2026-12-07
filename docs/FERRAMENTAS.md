@@ -1,6 +1,6 @@
 # Ferramentas MCP do winctl
 
-Gerado automaticamente por `npm run docs` a partir das definições reais do servidor (winctl 1.2.0). Não edite à mão.
+Gerado automaticamente por `npm run docs` a partir das definições reais do servidor (winctl 1.2.3). Não edite à mão.
 
 Total: **42 ferramentas**.
 
